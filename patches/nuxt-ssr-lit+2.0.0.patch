@@ -1,0 +1,47 @@
+diff --git a/node_modules/nuxt-ssr-lit/dist/runtime/components/LitWrapperServer.vue b/node_modules/nuxt-ssr-lit/dist/runtime/components/LitWrapperServer.vue
+index e1fbe65..fa8c237 100644
+--- a/node_modules/nuxt-ssr-lit/dist/runtime/components/LitWrapperServer.vue
++++ b/node_modules/nuxt-ssr-lit/dist/runtime/components/LitWrapperServer.vue
+@@ -3,6 +3,13 @@ import { defineComponent, ssrUtils, mergeProps } from "vue";
+ import { ssrRenderVNode, ssrRenderAttrs } from "@vue/server-renderer";
+ import { LitElementRenderer } from "@lit-labs/ssr/lib/lit-element-renderer.js";
+ import { createLitElementRenderer, realize } from "../utils/litElementRenderer";
++function staticText(node) {
++  if (node == null || typeof node === "boolean") return "";
++  if (typeof node === "string" || typeof node === "number") return String(node);
++  if (Array.isArray(node)) return node.map(staticText).join("");
++  if (typeof node === "object" && node.children != null) return staticText(node.children);
++  return "";
++}
+ export default defineComponent({
+   ssrRender(ctx, push, litWrapperInstance, litWrapperAttrs) {
+     const [litElementVNode] = litWrapperInstance.slots.default();
+@@ -13,6 +20,20 @@ export default defineComponent({
+       return null;
+     }
+     try {
++      const litElementChildren = litElementVNode.children
++        ? Array.isArray(litElementVNode.children)
++          ? litElementVNode.children
++          : [litElementVNode.children]
++        : [];
++      // Elements such as rh-readtime read their light DOM text during
++      // connectedCallback. The SSR DOM shim element has no light DOM, so give it
++      // the static text before connecting; otherwise the server renders a
++      // value that client hydration binds without rewriting (and the text is
++      // wrong until a fresh client render).
++      const lightDomText = litElementChildren.map(staticText).join("");
++      if (lightDomText && renderer.element) {
++        renderer.element.textContent = lightDomText;
++      }
+       renderer.connectedCallback();
+       const attributes = ssrRenderAttrs(mergeProps(litElementVNodeProps, litWrapperAttrs));
+       const { mode = "open", delegatesFocus } = renderer.shadowRootOptions;
+@@ -30,7 +51,6 @@ export default defineComponent({
+         push(shadowContent);
+       }
+       push(`</template>`);
+-      const litElementChildren = litElementVNode.children ? Array.isArray(litElementVNode.children) ? litElementVNode.children : [litElementVNode.children] : [];
+       litElementChildren.forEach((child) => ssrRenderVNode(push, ssrUtils.normalizeVNode(child), litWrapperInstance));
+       push(`</${litElementTagName}>`);
+     } catch (e) {

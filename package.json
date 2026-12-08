@@ -1,0 +1,34 @@
+{
+  "name": "nuxtjs-litssr",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "start": "nuxt preview",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare && patch-package"
+  },
+  "dependencies": {
+    "@lit-labs/ssr": "^4.1.0",
+    "@lit-labs/ssr-client": "^1.1.8",
+    "@lit-labs/ssr-dom-shim": "^1.6.0",
+    "@patternfly/pfe-core": "^6.0.0",
+    "@rhds/elements": "^4.1.4",
+    "@rhds/icons": "^2.2.0",
+    "@rhds/tokens": "^3.1.0",
+    "lit": "^3.3.3",
+    "nuxt": "^4.7.1",
+    "nuxt-ssr-lit": "^2.0.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "patch-package": "^8.0.1",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
