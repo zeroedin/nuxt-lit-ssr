@@ -1,6 +1,9 @@
 [build]
   command = "npm run build"
-  publish = ".output/public"
+  # Nuxt's Netlify preset (selected automatically when NETLIFY=true) writes
+  # static assets to dist/ and the SSR handler to .netlify/functions-internal/,
+  # which Netlify discovers on its own. It never writes .output/ on Netlify.
+  publish = "dist"
 
 [build.environment]
   NODE_VERSION = "24"
